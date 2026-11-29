@@ -1,64 +1,58 @@
-श्री दीर्घेश्वर माध्यमिक विद्यालय — Photo Upload Website
-========================================================
-
-यस प्याकेजमा:
-- index.html             वेबसाइटको मुख्य पेज, फोटो ग्यालरी र Staff Login/Upload
-- supabase-setup.sql     सुरक्षित फोटो भण्डारण र database बनाउन SQL
-- school1.jpg            पुरस्कार वितरण कार्यक्रमको फोटो
-- school2.jpg            विद्यालय भवन तथा शिक्षक समूहको फोटो
-
-महत्त्वपूर्ण:
-यो वेबसाइट GitHub Pages मा राख्न मिल्छ। तर कर्मचारीले मोबाइल/Laptop बाट फोटो
-अपलोड गर्न Supabase मा निःशुल्क project बनाएर जोड्नुपर्छ। केवल GitHub Pages ले
-फोटो upload को लागि database/storage र staff login प्रदान गर्दैन.
-
-A. Supabase тохируулах
-----------------------
-1. https://supabase.com मा account बनाएर New project үүсгэнэ.
-2. Project нखुलेसम्म पर्खनुहोस्.
-3. Dashboard > SQL Editor > New query खोल्नुहोस्.
-4. यस प्याकेजको supabase-setup.sql को सबै code paste गरेर RUN गर्नुहोस्.
-5. Dashboard > Project Settings > API (वा API Keys) मा जानुहोस्.
-6. Project URL र anon/public key copy गर्नुहोस्. service_role/secret key कहिल्यै
-   वेबसाइटको HTML मा नराख्नुहोस्.
-7. index.html खोल्नुहोस् र तलका दुई मान बदल्नुहोस्:
-   const SUPABASE_URL = "PASTE_YOUR_SUPABASE_PROJECT_URL";
-   const SUPABASE_ANON_KEY = "PASTE_YOUR_SUPABASE_ANON_KEY";
-   URL र anon/public key मात्र राख्नुहोस्.
-
-B. कर्मचारीको Login बनाउने
---------------------------
-1. Supabase Dashboard > Authentication > Users खोल्नुहोस्.
-2. Add user > Create new user बाट प्रत्येक शिक्षक/कर्मचारीको email र password बनाउनुहोस्.
-3. Public sign-ups बन्द राख्नुहोस् (Authentication > Providers/Sign In settings मा
-   Allow new users to sign up बन्द गर्नुहोस्, dashboard को हालको विकल्पअनुसार).
-4. कर्मचारीलाई login email/password सुरक्षित रूपमा दिनुहोस्.
-5. वेबसाइटको “फोटो व्यवस्थापन” भागबाट कर्मचारी login गर्न सक्छन्.
-
-C. GitHub मा वेबसाइट राख्ने
----------------------------
-1. GitHub repository खोल्नुहोस्.
-2. Add file > Upload files बाट यी फाइलहरू upload गर्नुहोस्:
-   index.html, school1.jpg, school2.jpg
-3. Commit changes गर्नुहोस्.
-4. Settings > Pages मा Deploy from a branch, main, /(root) छान्नुहोस्.
-5. केही मिनेटपछि GitHub Pages को URL खोल्नुहोस्.
-6. नयाँ version नदेखिए Ctrl+Shift+R थिच्नुहोस्.
-
-D. प्रयोग गर्ने तरिका
----------------------
-- सबैले website को public photo gallery हेर्न सक्छन्.
-- कर्मचारीले “फोटो व्यवस्थापन” मा email/password बाट login गर्छन्.
-- JPG, PNG, WebP फोटो छान्छन् (प्रत्येक अधिकतम 8 MB).
-- विवरण लेखेर Upload गर्छन्. फोटो ग्यालरीमा देखिन्छ.
-- Login भएका कर्मचारीले फोटो हटाउन पनि सक्छन्.
-
-सुरक्षा:
-- anon/public key frontend मा राख्न मिल्छ, किनकि access policies SQL बाट सीमित छन्.
-- service_role वा secret key कहिल्यै HTML/GitHub मा नराख्नुहोस्.
-- कर्मचारीका account तपाईंले मात्र Dashboard बाट बनाउनुहोस्; सार्वजनिक signup खुला नराख्नुहोस्.
-- फोटो सार्वजनिक ग्यालरीमा देखिनेछन्. विद्यार्थीका फोटो सार्वजनिक गर्नुअघि अभिभावक/विद्यालयको
-  स्वीकृति र विद्यालयको गोपनीयता नीति पालना गर्नुहोस्.
-
-यदि फोटो upload गर्दा समस्या आयो भने Supabase SQL script चलेको छ कि छैन,
-URL/key सही छन् कि छैनन्, र कर्मचारीको user account बनाइएको छ कि छैन जाँच्नुहोस्.
+<!DOCTYPE html>
+<html lang="ne">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>श्री दीर्घेश्वर माध्यमिक विद्यालय</title>
+<style>
+:root{--navy:#12345a;--blue:#1769aa;--gold:#f0b429;--light:#f4f7fb;--ink:#1d2939}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Noto Sans Devanagari",Arial,sans-serif;color:var(--ink);line-height:1.7}
+a{text-decoration:none;color:inherit}
+.topbar{background:var(--navy);color:white;padding:8px 5%;font-size:14px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{padding:18px 5%;display:flex;align-items:center;gap:16px;background:white}
+.logo{width:76px;height:76px;border-radius:50%;object-fit:contain;border:1px solid #ddd}
+.school-title h1{font-size:clamp(20px,3vw,30px);color:var(--navy)}
+.school-title p{color:#64748b}
+nav{background:var(--blue);padding:0 5%;display:flex;gap:0;flex-wrap:wrap}
+nav a{padding:12px 15px;color:white;font-weight:600}
+nav a:hover{background:var(--navy)}
+.hero{min-height:420px;background:linear-gradient(90deg,rgba(10,35,65,.85),rgba(10,35,65,.3)),url('school-photo.jpg') center/cover;display:flex;align-items:center;padding:50px 7%;color:white}
+.hero-content{max-width:700px}
+.hero h2{font-size:clamp(28px,5vw,48px);line-height:1.3;margin-bottom:14px}
+.hero p{font-size:18px;margin-bottom:24px}
+.btn{display:inline-block;background:var(--gold);color:#16263a;padding:11px 22px;border-radius:5px;font-weight:700}
+section{padding:50px 6%}
+.section-title{text-align:center;color:var(--navy);margin-bottom:28px;font-size:28px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px}
+.card{background:white;border-radius:12px;padding:22px;box-shadow:0 4px 18px rgba(20,40,70,.08)}
+.card h3{color:var(--blue);margin-bottom:8px}
+.about{background:var(--light)}
+.notice-list{padding-left:20px}
+.notice-list li{margin:10px 0}
+.gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}
+.gallery div{background:#e2e8f0;border-radius:10px;min-height:160px;display:grid;place-items:center;color:#526174;text-align:center;padding:10px}
+footer{background:var(--navy);color:white;padding:35px 6%;text-align:center}
+footer p{margin:5px}
+@media(max-width:600px){header{align-items:flex-start}.logo{width:58px;height:58px}nav a{padding:9px 11px;font-size:14px}.hero{min-height:350px;padding:35px 6%}.topbar{font-size:12px}}
+</style>
+</head>
+<body>
+<div class="topbar"><span>गण्डकी–०४, फुजेल, गोरखा</span><span>सम्पर्क: (यहाँ नम्बर राख्नुहोस्) | Facebook</span></div>
+<header>
+<img class="logo" src="logo.png" alt="विद्यालय लोगो">
+<div class="school-title"><h1>श्री दीर्घेश्वर माध्यमिक विद्यालय</h1><p>गण्डकी–०४, फुजेल, गोरखा</p></div>
+</header>
+<nav>
+<a href="#home">Home</a><a href="#about">विद्यालय परिचय</a><a href="#academic">शैक्षिक कार्यक्रम</a><a href="#notices">सूचना</a><a href="#gallery">Gallery</a><a href="#contact">सम्पर्क</a>
+</nav>
+<main>
+<section class="hero" id="home"><div class="hero-content"><h2>श्री दीर्घेश्वर माध्यमिक विद्यालयमा स्वागत छ</h2><p>ज्ञान, सीप, संस्कार र उज्ज्वल भविष्यका लागि गुणस्तरीय शिक्षा।</p><a class="btn" href="#about">विद्यालयबारे जान्नुहोस्</a></div></section>
+<section class="about" id="about"><h2 class="section-title">विद्यालय परिचय</h2><div class="card"><p>श्री दीर्घेश्वर माध्यमिक विद्यालय, गण्डकी–०४, फुजेल, गोरखा विद्यार्थीहरूको सर्वाङ्गीण विकास, गुणस्तरीय शिक्षा तथा व्यवहारिक सिकाइका लागि समर्पित विद्यालय हो। यहाँ आफ्नो विद्यालयको वास्तविक इतिहास, स्थापना, उद्देश्य र उपलब्धिहरू थप्नुहोस्।</p></div></section>
+<section id="academic"><h2 class="section-title">हाम्रा शैक्षिक कार्यक्रम</h2><div class="cards"><div class="card"><h3>आधारभूत तह</h3><p>कक्षा १ देखि ८ सम्मका शैक्षिक कार्यक्रम तथा सिकाइ गतिविधि।</p></div><div class="card"><h3>माध्यमिक तह</h3><p>कक्षा ९ र १० का पाठ्यक्रम, मूल्याङ्कन तथा तयारी।</p></div><div class="card"><h3>सृजनात्मक सिकाइ</h3><p>प्रयोगात्मक कार्य, विज्ञान प्रयोगशाला, खेलकुद र अतिरिक्त गतिविधि।</p></div></div></section>
+<section class="about" id="notices"><h2 class="section-title">सूचना तथा समाचार</h2><div class="card"><ul class="notice-list"><li>यहाँ विद्यालयको नयाँ सूचना थप्नुहोस्।</li><li>परीक्षा तालिका तथा शैक्षिक गतिविधिको सूचना यहाँ राख्नुहोस्।</li><li>भर्ना, बिदा तथा कार्यक्रमसम्बन्धी सूचना यहाँ प्रकाशित गर्नुहोस्।</li></ul></div></section>
+<section id="gallery"><h2 class="section-title">विद्यालय गतिविधि</h2><div class="gallery"><div>विद्यालयको फोटो १</div><div>विद्यालयको फोटो २</div><div>विद्यालयको फोटो ३</div><div>विद्यालयको फोटो ४</div></div><p style="text-align:center;margin-top:14px">यी स्थानमा आफ्नो विद्यालयका फोटो राख्नुहोस्।</p></section>
+</main>
+<footer id="contact"><h2>श्री दीर्घेश्वर माध्यमिक विद्यालय</h2><p>गण्डकी–०४, फुजेल, गोरखा, नेपाल</p><p>सम्पर्क: (फोन नम्बर थप्नुहोस्) | इमेल: (इमेल थप्नुहोस्)</p><p>© विद्यालय परिवार</p></footer>
+</body>
+</html>
